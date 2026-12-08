@@ -312,7 +312,7 @@ require_once __DIR__ . '/../admin_header.php';
                     <div class="d-flex flex-wrap gap-3 mt-2">
                         <?php foreach ($images as $img): ?>
                             <div class="image-card">
-                                <img src="<?= htmlspecialchars($buildImgUrl($img['image_url'])) ?>" alt="Ảnh sản phẩm">
+                                <img width="50" height="50" src="<?= htmlspecialchars($buildImgUrl($img['image_url'])) ?>" alt="Ảnh sản phẩm">
                                 <div class="mt-1 small">
                                     <?php if ((int)$img['is_primary'] === 1): ?>
                                         <span class="text-success fw-bold">★ Ảnh chính</span><br>

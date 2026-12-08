@@ -57,8 +57,7 @@ require_once __DIR__ . '/../admin_header.php';
                             <td>
                                 <img src="<?= htmlspecialchars($imgUrl) ?>"
                                      alt="<?= htmlspecialchars($pro['product_name']) ?>"
-                                     width="50" height="50"
-                                     style="object-fit:cover; border-radius:4px; border:1px solid #dee2e6;">
+                                     class="img-thumb" width="50" height="50">
                             </td>
                             <td><b><?= htmlspecialchars($pro['product_name']) ?></b></td>
                             <td><?= htmlspecialchars($pro['category_name'] ?? 'Chưa phân loại') ?></td>
