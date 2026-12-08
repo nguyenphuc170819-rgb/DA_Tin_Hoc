@@ -13,7 +13,7 @@ if (!empty($products)): ?>
                 <div class="card h-100 shadow-sm border-0">
                     <div class="position-relative overflow-hidden" style="height: 190px; background: #f8f9fa;">
                         <?php 
-                        $img_url = !empty($row['primary_image']) ? BASE_URL . '/image/' . $row['primary_image'] : 'https://via.placeholder.com/300x300?text=No+Image';
+                        $img_url = !empty($row['primary_image']) ? BASE_URL . '/' . $row['primary_image'] : 'https://via.placeholder.com/300x300?text=No+Image';
                         ?>
                         <img src="<?= $img_url ?>" class="card-img-top h-100 object-fit-cover" alt="<?= htmlspecialchars($row['product_name']) ?>">
                         <?php if (!empty($row['brand_name'])): ?>

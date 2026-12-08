@@ -16,7 +16,7 @@ require_once ROOT_PATH . '/classes/Product.php';
 $db = (new Database())->connect();
 $productModel = new Product($db);
 
-// 3. Lấy toàn bộ thông tin thông qua Model (Không có câu lệnh SQL ở đây)
+// 3. Lấy toàn bộ thông tin thông qua Model
 $product = $productModel->getProductById($product_id);
 
 if (!$product) {
@@ -24,10 +24,27 @@ if (!$product) {
     return;
 }
 
-// Lấy biến thể và hình ảnh thông qua các phương thức của Model
 $variants = $productModel->getVariantsByProductId($product_id);
 $images = $productModel->getImagesByProductId($product_id);
 $related_products = !empty($product['category_id']) ? $productModel->getRelatedProducts($product['category_id'], $product_id, 4) : [];
+
+// Helper chuẩn hóa đường dẫn ảnh (tránh bị lặp /image/)
+$buildImgUrl = function ($path) {
+    if (empty($path)) {
+        return 'https://via.placeholder.com/400x400?text=No+Image';
+    }
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+    $cleanPath = ltrim($path, '/');
+    if (strpos($cleanPath, 'image/') !== 0) {
+        $cleanPath = 'image/' . $cleanPath;
+    }
+    return rtrim(BASE_URL, '/') . '/' . $cleanPath;
+};
+
+$firstGalleryImg = !empty($images[0]['image_url']) ? $images[0]['image_url'] : ($product['primary_image'] ?? '');
+$main_img = $buildImgUrl($firstGalleryImg);
 ?>
 
 <div class="container my-4">
@@ -46,18 +63,25 @@ $related_products = !empty($product['category_id']) ? $productModel->getRelatedP
             <!-- Cột hình ảnh sản phẩm -->
             <div class="col-md-5 mb-4 mb-md-0">
                 <div class="border rounded overflow-hidden text-center bg-light p-3 mb-3">
-                    <?php 
-                    $main_img = !empty($product['image']) ? BASE_URL . '/image/' . $product['image'] : 'https://via.placeholder.com/400x400?text=No+Image';
-                    ?>
-                    <img id="main-product-img" src="<?= $main_img ?>" class="img-fluid rounded" alt="<?= htmlspecialchars($product['product_name']) ?>" style="max-height: 400px; object-fit: cover;">
+                    <img id="main-product-img"
+                         src="<?= htmlspecialchars($main_img) ?>"
+                         class="img-fluid rounded"
+                         alt="<?= htmlspecialchars($product['product_name']) ?>"
+                         style="max-height: 400px; object-fit: cover;">
                 </div>
 
                 <!-- Thư viện ảnh nhỏ (Thumbnails) -->
                 <?php if (!empty($images)): ?>
-                    <div class="d-flex gap-2 overflow-auto pb-2">
-                        <?php foreach ($images as $img): ?>
-                            <div class="border rounded overflow-hidden" style="width: 70px; height: 70px; cursor: pointer;" onclick="document.getElementById('main-product-img').src='<?= BASE_URL . '/image/' . $img['image_url'] ?>'">
-                                <img src="<?= BASE_URL . '/image/' . $img['image_url'] ?>" class="w-100 h-100" style="object-fit: cover;" alt="Thumbnail">
+                    <div class="d-flex gap-2 overflow-auto pb-2" id="product-thumbnails">
+                        <?php foreach ($images as $index => $img): ?>
+                            <?php $thumbUrl = $buildImgUrl($img['image_url']); ?>
+                            <div class="border rounded overflow-hidden thumb-box <?= $index === 0 ? 'border-dark border-2' : '' ?>"
+                                 style="width: 70px; height: 70px; cursor: pointer; flex-shrink: 0;"
+                                 onclick="changeProductImage('<?= htmlspecialchars($thumbUrl, ENT_QUOTES) ?>', this)">
+                                <img src="<?= htmlspecialchars($thumbUrl) ?>"
+                                     class="w-100 h-100"
+                                     style="object-fit: cover;"
+                                     alt="<?= htmlspecialchars($product['product_name']) ?>">
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -134,12 +158,13 @@ $related_products = !empty($product['category_id']) ? $productModel->getRelatedP
             <h4 class="fw-bold mb-3"><i class="fa fa-fire text-danger me-2"></i> Sản phẩm liên quan</h4>
             <div class="row">
                 <?php foreach ($related_products as $item): ?>
+                    <?php
+                    $rawRelImg = $item['primary_image'] ?? ($item['image'] ?? '');
+                    $rel_img = $buildImgUrl($rawRelImg);
+                    ?>
                     <div class="col-md-3 mb-4">
                         <div class="card h-100 shadow-sm border-0">
-                            <?php 
-                            $rel_img = !empty($item['image']) ? BASE_URL . '/image/' . $item['image'] : 'https://via.placeholder.com/300x300?text=No+Image';
-                            ?>
-                            <img src="<?= $rel_img ?>" class="card-img-top" alt="..." style="height: 200px; object-fit: cover;">
+                            <img src="<?= htmlspecialchars($rel_img) ?>" class="card-img-top" alt="<?= htmlspecialchars($item['product_name']) ?>" style="height: 200px; object-fit: cover;">
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-title fs-6 fw-bold text-truncate"><?= htmlspecialchars($item['product_name']) ?></h5>
                                 <p class="text-danger fw-bold mb-3"><?= number_format($item['base_price'], 0, ',', '.') ?> đ</p>
@@ -152,3 +177,18 @@ $related_products = !empty($product['category_id']) ? $productModel->getRelatedP
         </div>
     <?php endif; ?>
 </div>
+
+<script>
+function changeProductImage(url, element) {
+    const mainImg = document.getElementById('main-product-img');
+    if (mainImg) {
+        mainImg.src = url;
+    }
+    document.querySelectorAll('#product-thumbnails .thumb-box').forEach(box => {
+        box.classList.remove('border-dark', 'border-2');
+    });
+    if (element) {
+        element.classList.add('border-dark', 'border-2');
+    }
+}
+</script>
