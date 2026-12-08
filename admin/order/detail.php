@@ -13,6 +13,7 @@ $order_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 // Xử lý khi Admin bấm nút lưu cập nhật trạng thái
 $message = '';
+$message_type = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $new_order_status = $_POST['order_status'] ?? '';
     $new_payment_status = $_POST['payment_status'] ?? '';
@@ -21,9 +22,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $res2 = $orderObj->updatePaymentStatus($order_id, $new_payment_status);
 
     if ($res1 || $res2) {
-        $message = "<div style='background: #d4edda; color: #155724; padding: 10px; margin-bottom: 20px; border-radius: 4px;'>Cập nhật trạng thái đơn hàng thành công!</div>";
+        $message = "Cập nhật trạng thái đơn hàng thành công!";
+        $message_type = 'success';
     } else {
-        $message = "<div style='background: #f8d7da; color: #721c24; padding: 10px; margin-bottom: 20px; border-radius: 4px;'>Có lỗi xảy ra khi cập nhật!</div>";
+        $message = "Có lỗi xảy ra khi cập nhật!";
+        $message_type = 'danger';
     }
 }
 
@@ -31,49 +34,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $order = $orderObj->getOrderById($order_id);
 
 if (!$order) {
-    echo "<h3 style='color:red; text-align:center; margin-top:50px;'>Đơn hàng không tồn tại! <a href='index.php'>Quay lại danh sách</a></h3>";
+    $page_title = "Lỗi";
+    require_once __DIR__ . '/../admin_header.php';
+    echo "<div class='alert alert-danger mt-4'>Đơn hàng không tồn tại! <a href='index.php'>Quay lại danh sách</a></div>";
+    require_once __DIR__ . '/../admin_footer.php';
     exit;
 }
 
 // Lấy danh sách sản phẩm thuộc đơn hàng thông qua Class Order
 $items = $orderObj->getOrderItems($order_id);
+
+$page_title = "Chi tiết Đơn hàng #" . $order['order_id'];
+require_once __DIR__ . '/../admin_header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Chi tiết Đơn hàng #<?php echo $order['order_id']; ?> - Admin</title>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body>
-    <div class="admin-container" style="padding: 20px; font-family: Arial, sans-serif; max-width: 1000px; margin: auto;">
-        <h1>Chi tiết Đơn hàng #<?php echo $order['order_id']; ?></h1>
-        <hr>
-        <p><a href="index.php">⬅ Quay lại danh sách đơn hàng</a></p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fa fa-file-invoice text-primary me-2"></i>Chi tiết Đơn hàng #<?php echo $order['order_id']; ?></h1>
+    <a href="index.php" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-1"></i>Quay lại danh sách</a>
+</div>
 
-        <?php echo $message; ?>
+<?php if ($message): ?>
+    <div class="alert alert-<?= $message_type ?>"><?= $message ?></div>
+<?php endif; ?>
 
-        <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
-            <!-- Thông tin khách hàng & Giao hàng -->
-            <div style="flex: 1; background: #f9f9f9; padding: 20px; border-radius: 5px; border: 1px solid #ddd; min-width: 300px;">
-                <h3>Thông tin khách hàng & Giao hàng</h3>
-                <p><b>Tài khoản:</b> <?php echo htmlspecialchars($order['user_name'] ?? 'Khách vãng lai'); ?> (<?php echo htmlspecialchars($order['email'] ?? 'N/A'); ?>)</p>
-                <p><b>Họ tên người nhận:</b> <?php echo htmlspecialchars($order['shipping_full_name']); ?></p>
-                <p><b>Số điện thoại:</b> <?php echo htmlspecialchars($order['shipping_phone']); ?></p>
-                <p><b>Địa chỉ nhận hàng:</b> <?php echo htmlspecialchars($order['shipping_address']); ?></p>
-                <p><b>Ghi chú:</b> <span style="color: #555;"><?php echo htmlspecialchars($order['note'] ?? 'Không có'); ?></span></p>
-                <p><b>Thời gian đặt hàng:</b> <?php echo $order['created_at']; ?></p>
+<div class="row g-3 mb-4">
+    <!-- Thông tin khách hàng & Giao hàng -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-bold"><i class="fa fa-truck me-1"></i> Thông tin khách hàng &amp; Giao hàng</div>
+            <div class="card-body">
+                <p class="mb-1"><b>Tài khoản:</b> <?php echo htmlspecialchars($order['user_name'] ?? 'Khách vãng lai'); ?> (<?php echo htmlspecialchars($order['email'] ?? 'N/A'); ?>)</p>
+                <p class="mb-1"><b>Họ tên người nhận:</b> <?php echo htmlspecialchars($order['shipping_full_name']); ?></p>
+                <p class="mb-1"><b>Số điện thoại:</b> <?php echo htmlspecialchars($order['shipping_phone']); ?></p>
+                <p class="mb-1"><b>Địa chỉ nhận hàng:</b> <?php echo htmlspecialchars($order['shipping_address']); ?></p>
+                <p class="mb-1"><b>Ghi chú:</b> <span class="text-muted"><?php echo htmlspecialchars($order['note'] ?? 'Không có'); ?></span></p>
+                <p class="mb-0"><b>Thời gian đặt hàng:</b> <?php echo $order['created_at']; ?></p>
             </div>
+        </div>
+    </div>
 
-            <!-- Form cập nhật trạng thái đơn hàng & thanh toán -->
-            <div style="flex: 1; background: #fff3cd; padding: 20px; border-radius: 5px; border: 1px solid #ffeeba; min-width: 300px;">
-                <h3><i class="fa fa-edit"></i> Cập nhật trạng thái</h3>
+    <!-- Form cập nhật trạng thái đơn hàng & thanh toán -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100 bg-warning bg-opacity-10">
+            <div class="card-header bg-transparent fw-bold"><i class="fa fa-edit me-1"></i> Cập nhật trạng thái</div>
+            <div class="card-body">
                 <form method="POST" action="">
-                    <div style="margin-bottom: 15px;">
-                        <label><b>Trạng thái đơn hàng:</b></label>
-                        <select name="order_status" style="width: 100%; padding: 8px; margin-top: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Trạng thái đơn hàng</label>
+                        <select name="order_status" class="form-select">
                             <option value="pending" <?= ($order['order_status'] == 'pending') ? 'selected' : ''; ?>>Chờ xác nhận (pending)</option>
                             <option value="confirmed" <?= ($order['order_status'] == 'confirmed') ? 'selected' : ''; ?>>Đã xác nhận (confirmed)</option>
                             <option value="shipping" <?= ($order['order_status'] == 'shipping') ? 'selected' : ''; ?>>Đang giao hàng (shipping)</option>
@@ -82,27 +90,31 @@ $items = $orderObj->getOrderItems($order_id);
                         </select>
                     </div>
 
-                    <div style="margin-bottom: 15px;">
-                        <label><b>Trạng thái thanh toán:</b></label>
-                        <select name="payment_status" style="width: 100%; padding: 8px; margin-top: 5px; border-radius: 4px; border: 1px solid #ccc;">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Trạng thái thanh toán</label>
+                        <select name="payment_status" class="form-select">
                             <option value="unpaid" <?= ($order['payment_status'] == 'unpaid') ? 'selected' : ''; ?>>Chưa thanh toán (unpaid)</option>
                             <option value="paid" <?= ($order['payment_status'] == 'paid') ? 'selected' : ''; ?>>Đã thanh toán (paid)</option>
                             <option value="refunded" <?= ($order['payment_status'] == 'refunded') ? 'selected' : ''; ?>>Đã hoàn tiền (refunded)</option>
                         </select>
                     </div>
 
-                    <button type="submit" style="background: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%;">
-                        <i class="fa fa-save"></i> Lưu thay đổi
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fa fa-save me-1"></i> Lưu thay đổi
                     </button>
                 </form>
             </div>
         </div>
+    </div>
+</div>
 
-        <!-- Bảng sản phẩm trong đơn -->
-        <h3>Danh sách giày trong đơn hàng</h3>
-        <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse; margin-top: 10px; text-align: center;">
-            <thead>
-                <tr style="background: #f4f4f4;">
+<!-- Bảng sản phẩm trong đơn -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white fw-bold"><i class="fa fa-shoe-prints me-1"></i> Danh sách giày trong đơn hàng</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle text-center mb-0">
+            <thead class="table-light">
+                <tr>
                     <th>Tên sản phẩm</th>
                     <th>Size / Màu</th>
                     <th>Mã SKU</th>
@@ -115,30 +127,35 @@ $items = $orderObj->getOrderItems($order_id);
                 <?php if (!empty($items)): ?>
                     <?php foreach ($items as $item): ?>
                     <tr>
-                        <td style="text-align: left;"><b><?php echo htmlspecialchars($item['product_name']); ?></b></td>
+                        <td class="text-start"><b><?php echo htmlspecialchars($item['product_name']); ?></b></td>
                         <td>Size: <b><?php echo $item['size']; ?></b> | Màu: <b><?php echo htmlspecialchars($item['color']); ?></b></td>
-                        <td><?php echo htmlspecialchars($item['sku']); ?></td>
+                        <td><code><?php echo htmlspecialchars($item['sku']); ?></code></td>
                         <td><?php echo number_format($item['unit_price'], 0, ',', '.'); ?> đ</td>
                         <td><?php echo $item['quantity']; ?></td>
-                        <td><b style="color: red;"><?php echo number_format($item['unit_price'] * $item['quantity'], 0, ',', '.'); ?> đ</b></td>
+                        <td><b class="text-danger"><?php echo number_format($item['unit_price'] * $item['quantity'], 0, ',', '.'); ?> đ</b></td>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="6" style="text-align: center;">Không có sản phẩm nào trong đơn hàng này.</td>
+                        <td colspan="6" class="text-center text-muted py-4">Không có sản phẩm nào trong đơn hàng này.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+</div>
 
-        <!-- Tổng tiền thanh toán -->
-        <div style="text-align: right; margin-top: 20px; font-size: 16px; background: #fff; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
-            <p>Tiền hàng: <b><?php echo number_format($order['total_amount'], 0, ',', '.'); ?> đ</b></p>
-            <p>Giảm giá (Mã coupon): <b style="color: green;">-<?php echo number_format($order['discount_amount'], 0, ',', '.'); ?> đ</b></p>
-            <p>Phí vận chuyển: <b><?php echo number_format($order['shipping_fee'] ?? 0, 0, ',', '.'); ?> đ</b></p>
-            <hr style="width: 300px; margin-left: auto;">
-            <h2>Tổng thanh toán: <span style="color: #d9534f;"><?php echo number_format($order['final_amount'], 0, ',', '.'); ?> đ</span></h2>
+<!-- Tổng tiền thanh toán -->
+<div class="order-summary">
+    <div class="row justify-content-end">
+        <div class="col-md-6">
+            <p class="mb-1 d-flex justify-content-between"><span>Tiền hàng:</span> <b><?php echo number_format($order['total_amount'], 0, ',', '.'); ?> đ</b></p>
+            <p class="mb-1 d-flex justify-content-between"><span>Giảm giá (Mã coupon):</span> <b class="text-success">-<?php echo number_format($order['discount_amount'], 0, ',', '.'); ?> đ</b></p>
+            <p class="mb-1 d-flex justify-content-between"><span>Phí vận chuyển:</span> <b><?php echo number_format($order['shipping_fee'] ?? 0, 0, ',', '.'); ?> đ</b></p>
+            <hr>
+            <h2 class="h4 d-flex justify-content-between">Tổng thanh toán: <span class="text-danger"><?php echo number_format($order['final_amount'], 0, ',', '.'); ?> đ</span></h2>
         </div>
     </div>
-</body>
-</html>
+</div>
+
+<?php require_once __DIR__ . '/../admin_footer.php'; ?>

@@ -22,27 +22,21 @@ if (isset($_GET['action']) && $_GET['action'] == 'changerole') {
 }
 
 $staff_list = $userObj->getStaffAndAdmins();
+
+$page_title = "Quản lý Nhân sự";
+require_once __DIR__ . '/../admin_header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Quản lý Nhân sự (Admin & Staff) - Admin</title>
-    <link rel="stylesheet" href="../../css/style.css">
-</head>
-<body>
-    <div class="admin-container" style="padding: 20px; font-family: Arial, sans-serif;">
-        <h1>Quản lý Tài khoản Nội bộ (Admin & Staff)</h1>
-        <hr>
-        <p>
-            <a href="../index.php">⬅ Quay lại Dashboard</a> | 
-            <a href="add.php" style="background: #28a745; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px;">+ Thêm tài khoản nhân sự</a>
-        </p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fa fa-user-shield text-primary me-2"></i>Quản lý Tài khoản Nội bộ (Admin &amp; Staff)</h1>
+    <a href="add.php" class="btn btn-success"><i class="fa fa-plus me-1"></i>Thêm tài khoản nhân sự</a>
+</div>
 
-        <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse; margin-top: 20px; text-align: center;">
-            <thead>
-                <tr style="background: #f4f4f4;">
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle text-center mb-0">
+            <thead class="table-light">
+                <tr>
                     <th>ID</th>
                     <th>Họ tên</th>
                     <th>Email</th>
@@ -57,40 +51,39 @@ $staff_list = $userObj->getStaffAndAdmins();
                     <?php foreach ($staff_list as $staff): ?>
                     <tr>
                         <td>#<?php echo $staff['user_id']; ?></td>
-                        <td style="text-align: left;"><b><?php echo htmlspecialchars($staff['full_name']); ?></b></td>
-                        <td style="text-align: left;"><?php echo htmlspecialchars($staff['email']); ?></td>
+                        <td class="text-start"><b><?php echo htmlspecialchars($staff['full_name']); ?></b></td>
+                        <td class="text-start"><?php echo htmlspecialchars($staff['email']); ?></td>
                         <td><?php echo htmlspecialchars($staff['phone_number']); ?></td>
                         <td>
-                            <span style="padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px;
-                                <?php echo ($staff['role'] == 'admin') ? 'background: #f8d7da; color: #721c24;' : 'background: #d1ecf1; color: #0c5460;'; ?>">
+                            <span class="badge badge-status <?= ($staff['role'] == 'admin') ? 'bg-danger' : 'bg-info text-dark' ?>">
                                 <?php echo strtoupper($staff['role']); ?>
                             </span>
                         </td>
                         <td>
                             <?php if ($staff['is_active'] == 1): ?>
-                                <span style="color: green; font-weight: bold;">Hoạt động</span>
+                                <span class="badge badge-status bg-success">Hoạt động</span>
                             <?php else: ?>
-                                <span style="color: red; font-weight: bold;">Đã khóa</span>
+                                <span class="badge badge-status bg-secondary">Đã khóa</span>
                             <?php endif; ?>
                         </td>
                         <td>
-                            
                             <!-- Nút bấm đổi quyền nhanh -->
-                            <a href="index.php?action=changerole&id=<?php echo $staff['user_id']; ?>&current=<?php echo $staff['role']; ?>" 
-                               onclick="return confirm('Bạn có chắc muốn đổi quyền của tài khoản này không?');" 
-                               style="color: #000; padding: 5px 10px; text-decoration: none; border-radius: 3px; font-size: 13px; font-weight: bold;">
-                               Đổi role <?php echo ($staff['role'] == 'admin') ? 'Staff' : 'Admin'; ?>
+                            <a href="index.php?action=changerole&id=<?php echo $staff['user_id']; ?>&current=<?php echo $staff['role']; ?>"
+                               onclick="return confirm('Bạn có chắc muốn đổi quyền của tài khoản này không?');"
+                               class="btn btn-sm btn-outline-dark">
+                               <i class="fa fa-exchange-alt me-1"></i>Đổi role <?php echo ($staff['role'] == 'admin') ? 'Staff' : 'Admin'; ?>
                             </a>
                         </td>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="7">Chưa có tài khoản nhân sự nào khác.</td>
+                        <td colspan="7" class="text-center text-muted py-4">Chưa có tài khoản nhân sự nào khác.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>
         </table>
     </div>
-</body>
-</html>
+</div>
+
+<?php require_once __DIR__ . '/../admin_footer.php'; ?>

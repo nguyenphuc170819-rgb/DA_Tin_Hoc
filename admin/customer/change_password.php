@@ -16,7 +16,10 @@ $stmt->execute([':id' => $user_id]);
 $staff = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$staff) {
-    echo "<h3 style='color:red; text-align:center;'>Tài khoản không tồn tại! <a href='index.php'>Quay lại</a></h3>";
+    $page_title = "Lỗi";
+    require_once __DIR__ . '/../admin_header.php';
+    echo "<div class='alert alert-danger'>Tài khoản không tồn tại! <a href='index.php'>Quay lại</a></div>";
+    require_once __DIR__ . '/../admin_footer.php';
     exit;
 }
 
@@ -41,46 +44,43 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     }
 }
+
+$page_title = "Đổi Mật khẩu";
+require_once __DIR__ . '/../admin_header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Đổi Mật khẩu Nhân sự - Admin</title>
-    <link rel="stylesheet" href="../../css/style.css">
-</head>
-<body style="background: #f9f9f9; padding: 20px; font-family: Arial, sans-serif;">
-    <div class="admin-container" style="max-width: 450px; margin: 40px auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
-        <h2>Đổi mật khẩu cho: <?php echo htmlspecialchars($staff['full_name']); ?></h2>
-        <p style="color: #666; font-size: 14px;">Email: <?php echo htmlspecialchars($staff['email']); ?></p>
-        <hr style="margin-bottom: 20px;">
-        
-        <p><a href="index.php" style="color: #007bff; text-decoration: none;">⬅ Quay lại danh sách nhân sự</a></p>
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="h4"><i class="fa fa-key text-warning me-2"></i>Đổi mật khẩu cho: <?php echo htmlspecialchars($staff['full_name']); ?></h2>
+                <p class="text-muted small">Email: <?php echo htmlspecialchars($staff['email']); ?></p>
+                <hr>
 
-        <?php if (!empty($error)): ?>
-            <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 14px;">
-                <?php echo $error; ?>
-            </div>
-        <?php endif; ?>
+                <p><a href="index.php" class="text-decoration-none"><i class="fa fa-arrow-left me-1"></i>Quay lại danh sách nhân sự</a></p>
 
-        <?php if (!empty($success)): ?>
-            <div style="background: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 14px;">
-                <?php echo $success; ?>
-            </div>
-        <?php endif; ?>
+                <?php if (!empty($error)): ?>
+                    <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+                <?php endif; ?>
 
-        <form action="" method="POST">
-            <div style="margin-bottom: 15px;">
-                <label style="font-weight: bold;">Mật khẩu mới:</label><br>
-                <input type="password" name="new_password" required placeholder="Nhập mật khẩu mới..." style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
+                <?php if (!empty($success)): ?>
+                    <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
+                <?php endif; ?>
+
+                <form action="" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mật khẩu mới</label>
+                        <input type="password" name="new_password" required placeholder="Nhập mật khẩu mới..." class="form-control">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Xác nhận mật khẩu mới</label>
+                        <input type="password" name="confirm_password" required placeholder="Nhập lại mật khẩu mới..." class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100"><i class="fa fa-save me-1"></i>Cập nhật mật khẩu</button>
+                </form>
             </div>
-            <div style="margin-bottom: 20px;">
-                <label style="font-weight: bold;">Xác nhận mật khẩu mới:</label><br>
-                <input type="password" name="confirm_password" required placeholder="Nhập lại mật khẩu mới..." style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;">
-            </div>
-            <button type="submit" style="width: 100%; background: #28a745; color: white; padding: 10px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 15px;">Cập nhật mật khẩu</button>
-        </form>
+        </div>
     </div>
-</body>
-</html>
+</div>
+
+<?php require_once __DIR__ . '/../admin_footer.php'; ?>

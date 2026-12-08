@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['role']) || ($_SESSION['rol
     
     // Nếu không thỏa mãn điều kiện -> Chặn lại và đá về trang đăng nhập của module/user
     // (Điều chỉnh lại đường dẫn ../ tùy theo vị trí thực tế file của bạn so với thư mục module/user/login.php)
-    header("Location:". BASE_URL . " /module/user/login.php?error=unauthorized");
+    header("Location: " . BASE_URL . "/module/user/login.php?error=unauthorized");
     exit();
 }
 ?>

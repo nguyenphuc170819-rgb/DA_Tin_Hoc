@@ -8,25 +8,38 @@ $db = new Database();
 $conn = $db->connect();
 $productObj = new Product($conn);
 $products = $productObj->getAllProductsAdmin();
+
+$buildImgUrl = function ($path) {
+    $baseUrl = rtrim(BASE_URL, '/');
+    if (empty($path)) {
+        return $baseUrl . '/image/products/no-image.jpg';
+    }
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+    $cleanPath = ltrim($path, '/');
+    if (strpos($cleanPath, 'image/') !== 0) {
+        $cleanPath = 'image/' . $cleanPath;
+    }
+    return $baseUrl . '/' . $cleanPath;
+};
+
+$page_title = "Quản lý Sản phẩm";
+require_once __DIR__ . '/../admin_header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Quản lý Sản phẩm - Admin</title>
-    <link rel="stylesheet" href="../../css/style.css">
-</head>
-<body>
-    <div class="admin-container" style="padding: 20px; font-family: Arial, sans-serif;">
-        <h1>Quản lý Sản phẩm Giày</h1>
-        <hr>
-        <p><a href="../index.php">⬅ Quay lại Dashboard</a> | <a href="add.php" style="background: #28a745; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px;">+ Thêm sản phẩm mới</a></p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fa fa-box text-primary me-2"></i>Quản lý Sản phẩm Giày</h1>
+    <a href="add.php" class="btn btn-success"><i class="fa fa-plus me-1"></i>Thêm sản phẩm mới</a>
+</div>
 
-        <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-            <thead>
-                <tr style="background: #f4f4f4;">
-                    <th>ID</th>
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>STT</th>
+                    <th>Ảnh</th>
                     <th>Tên giày</th>
                     <th>Danh mục</th>
                     <th>Thương hiệu</th>
@@ -37,33 +50,46 @@ $products = $productObj->getAllProductsAdmin();
             </thead>
             <tbody>
                 <?php if (!empty($products)): ?>
-                    <?php foreach ($products as $pro): ?>
-                    <tr>
-                        <td>#<?php echo $pro['product_id']; ?></td>
-                        <td><b><?php echo htmlspecialchars($pro['product_name']); ?></b></td>
-                        <td><?php echo htmlspecialchars($pro['category_name'] ?? 'Chưa phân loại'); ?></td>
-                        <td><?php echo htmlspecialchars($pro['brand_name'] ?? 'Không rõ'); ?></td>
-                        <td><b style="color: red;"><?php echo number_format($pro['base_price'], 0, ',', '.'); ?> đ</b></td>
-                        <td>
-                            <?php if ($pro['is_active']): ?>
-                                <span style="color: green;">Đang bán</span>
-                            <?php else: ?>
-                                <span style="color: gray;">Ngừng bán</span>
-                            <?php endif; ?>
-                        </td>
-                        <td>
-                            <a href="edit.php?id=<?php echo $pro['product_id']; ?>" style="color: #007bff;">Sửa</a> | 
-                            <a href="delete.php?id=<?php echo $pro['product_id']; ?>" onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');" style="color: red;">Xóa</a>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
+                    <?php $stt = 1; foreach ($products as $pro): ?>
+                        <?php $imgUrl = $buildImgUrl($pro['primary_image'] ?? ''); ?>
+                        <tr>
+                            <td><?= $stt ?></td>
+                            <td>
+                                <img src="<?= htmlspecialchars($imgUrl) ?>"
+                                     alt="<?= htmlspecialchars($pro['product_name']) ?>"
+                                     class="img-thumb" width="50" height="50">
+                            </td>
+                            <td><b><?= htmlspecialchars($pro['product_name']) ?></b></td>
+                            <td><?= htmlspecialchars($pro['category_name'] ?? 'Chưa phân loại') ?></td>
+                            <td><?= htmlspecialchars($pro['brand_name'] ?? 'Không rõ') ?></td>
+                            <td><b class="text-danger"><?= number_format($pro['base_price'], 0, ',', '.') ?> đ</b></td>
+                            <td>
+                                <?php if (!empty($pro['is_active'])): ?>
+                                    <span class="badge badge-status bg-success">Đang bán</span>
+                                <?php else: ?>
+                                    <span class="badge badge-status bg-secondary">Ngừng bán</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <a href="edit.php?id=<?= (int)$pro['product_id'] ?>" class="btn btn-sm btn-outline-primary">
+                                    <i class="fa fa-edit"></i> Sửa
+                                </a>
+                                <a href="delete.php?id=<?= (int)$pro['product_id'] ?>"
+                                   onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');"
+                                   class="btn btn-sm btn-outline-danger">
+                                    <i class="fa fa-trash"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    <?php $stt++; endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="7" style="text-align: center;">Chưa có sản phẩm giày nào trong hệ thống.</td>
+                        <td colspan="8" class="text-center text-muted py-4">Chưa có sản phẩm giày nào trong hệ thống.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>
         </table>
     </div>
-</body>
-</html>
+</div>
+
+<?php require_once __DIR__ . '/../admin_footer.php'; ?>

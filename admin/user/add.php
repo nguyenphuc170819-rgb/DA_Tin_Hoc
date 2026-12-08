@@ -30,51 +30,49 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     }
 }
+
+$page_title = "Thêm Tài khoản Nhân sự";
+require_once __DIR__ . '/../admin_header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Thêm Tài khoản Nhân sự - Admin</title>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/css/style.css">
-</head>
-<body>
-    <div class="admin-container" style="padding: 20px; font-family: Arial, sans-serif; max-width: 500px;">
-        <h1>Thêm Tài khoản Quản trị / Nhân viên</h1>
-        <hr>
-        <p><a href="index.php">⬅ Quay lại danh sách nhân sự</a></p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fa fa-user-plus text-success me-2"></i>Thêm Tài khoản Quản trị / Nhân viên</h1>
+    <a href="index.php" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-1"></i>Quay lại danh sách</a>
+</div>
 
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
         <?php if (!empty($error)): ?>
-            <p style="color: red; font-weight: bold;"><?php echo $error; ?></p>
+            <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
 
-        <form action="" method="POST">
-            <div style="margin-bottom: 15px;">
-                <label>Họ và tên:</label><br>
-                <input type="text" name="full_name" required style="width: 100%; padding: 8px; margin-top: 5px;">
+        <form action="" method="POST" class="form-admin">
+            <div class="mb-3">
+                <label class="form-label">Họ và tên</label>
+                <input type="text" name="full_name" class="form-control" required>
             </div>
-            <div style="margin-bottom: 15px;">
-                <label>Email đăng nhập:</label><br>
-                <input type="email" name="email" required style="width: 100%; padding: 8px; margin-top: 5px;">
+            <div class="mb-3">
+                <label class="form-label">Email đăng nhập</label>
+                <input type="email" name="email" class="form-control" required>
             </div>
-            <div style="margin-bottom: 15px;">
-                <label>Số điện thoại:</label><br>
-                <input type="text" name="phone_number" style="width: 100%; padding: 8px; margin-top: 5px;">
+            <div class="mb-3">
+                <label class="form-label">Số điện thoại</label>
+                <input type="text" name="phone_number" class="form-control">
             </div>
-            <div style="margin-bottom: 15px;">
-                <label>Mật khẩu tạm tính:</label><br>
-                <input type="password" name="password" required style="width: 100%; padding: 8px; margin-top: 5px;">
+            <div class="mb-3">
+                <label class="form-label">Mật khẩu tạm tính</label>
+                <input type="password" name="password" class="form-control" required>
             </div>
-            <div style="margin-bottom: 15px;">
-                <label>Phân quyền (Role):</label><br>
-                <select name="role" style="width: 100%; padding: 8px; margin-top: 5px;">
+            <div class="mb-4">
+                <label class="form-label">Phân quyền (Role)</label>
+                <select name="role" class="form-select">
                     <option value="staff">Nhân viên (Staff)</option>
                     <option value="admin">Quản trị viên (Admin)</option>
                 </select>
             </div>
-            <button type="submit" style="background: #28a745; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 3px; font-weight: bold;">Tạo tài khoản</button>
+            <button type="submit" class="btn btn-success"><i class="fa fa-user-plus me-1"></i>Tạo tài khoản</button>
         </form>
     </div>
-</body>
-</html>
+</div>
+
+<?php require_once __DIR__ . '/../admin_footer.php'; ?>

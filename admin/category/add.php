@@ -26,45 +26,43 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 }
 $all_cats = $catObj->getAllCategories();
+
+$page_title = "Thêm Danh mục";
+require_once __DIR__ . '/../admin_header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Thêm Danh mục - Admin</title>
-    <link rel="stylesheet" href="../../css/style.css">
-</head>
-<body>
-    <div class="admin-container" style="padding: 20px; font-family: Arial, sans-serif; max-width: 500px;">
-        <h1>Thêm Danh mục mới</h1>
-        <hr>
-        <p><a href="index.php">⬅ Quay lại</a></p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fa fa-plus text-success me-2"></i>Thêm Danh mục mới</h1>
+    <a href="index.php" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-1"></i>Quay lại</a>
+</div>
 
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
         <?php if (!empty($error)): ?>
-            <p style="color: red;"><?php echo $error; ?></p>
+            <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
 
-        <form action="" method="POST">
-            <div style="margin-bottom: 15px;">
-                <label>Tên danh mục:</label><br>
-                <input type="text" name="category_name" required style="width: 100%; padding: 8px; margin-top: 5px;">
+        <form action="" method="POST" class="form-admin">
+            <div class="mb-3">
+                <label class="form-label">Tên danh mục</label>
+                <input type="text" name="category_name" class="form-control" required>
             </div>
-            <div style="margin-bottom: 15px;">
-                <label>Slug (đường dẫn URL):</label><br>
-                <input type="text" name="slug" required style="width: 100%; padding: 8px; margin-top: 5px;">
+            <div class="mb-3">
+                <label class="form-label">Slug (đường dẫn URL)</label>
+                <input type="text" name="slug" class="form-control" required>
             </div>
-            <div style="margin-bottom: 15px;">
-                <label>Thuộc danh mục cha:</label><br>
-                <select name="parent_id" style="width: 100%; padding: 8px; margin-top: 5px;">
+            <div class="mb-3">
+                <label class="form-label">Thuộc danh mục cha</label>
+                <select name="parent_id" class="form-select">
                     <option value="">-- Chọn làm danh mục gốc --</option>
                     <?php foreach ($all_cats as $c): ?>
                         <option value="<?php echo $c['category_id']; ?>"><?php echo $c['category_name']; ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <button type="submit" style="background: #28a745; color: white; padding: 10px 15px; border: none; cursor: pointer; border-radius: 3px;">Thêm danh mục</button>
+            <button type="submit" class="btn btn-success"><i class="fa fa-save me-1"></i>Thêm danh mục</button>
         </form>
     </div>
-</body>
-</html>
+</div>
+
+<?php require_once __DIR__ . '/../admin_footer.php'; ?>

@@ -1,16 +1,97 @@
-@charset "utf-8";
-/* CSS Document */
+/* ============================================================
+   ADMIN SKIN - Bootstrap 5 overrides
+   Dùng chung cho toàn bộ các trang trong /admin
+   ============================================================ */
 
-#contain{width:90%; margin:0 auto}
-#header{height:100px; background:#FFBFAA; font-size:36px; width:100%; margin:0 auto}
-#body{width:100%; margin:auto; min-height:300px; background:#C0DCC0}
-#left{width:30%; background:#D4DFAA; margin-top:5px; float:left}
-#right{width:68%; background:#D4FFFF; margin-top:5px; float:right}
-#footer{width:100%; background:#2ABF55; margin: 5px auto; float:left }
+/* Card thống kê trên dashboard */
+.stat-card {
+    border: 0;
+    border-radius: .75rem;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.12) !important;
+}
+.stat-card .stat-icon {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .5rem;
+    font-size: 1.25rem;
+}
+.stat-card .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
 
-.frm{background:#7F9FFF}
-#thongtinadmin{background:#FF7FAA; font-size:16px; height:50px}
-#thongtinadmin .info{width:70%; float:left}
-#thongtinadmin .logout{width:20%; float:right}
+/* Bảng danh sách */
+.table thead th {
+    white-space: nowrap;
+}
+.table-hover tbody tr:hover {
+    cursor: default;
+}
 
-#frmedit img.book {width:100px}
+/* Ảnh thumbnail trong bảng sản phẩm */
+.img-thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: .375rem;
+    border: 1px solid #dee2e6;
+}
+
+/* Badge trạng thái */
+.badge-status {
+    font-size: .75rem;
+    font-weight: 600;
+    padding: .35em .65em;
+    border-radius: .375rem;
+}
+
+/* Bộ lọc */
+.filter-bar {
+    background: #f8f9fa;
+    border-radius: .5rem;
+    padding: .75rem 1rem;
+}
+
+/* Form admin: giới hạn bề rộng cho trang thêm/sửa */
+.form-admin {
+    max-width: 640px;
+}
+
+/* Thư viện ảnh sản phẩm */
+.image-card {
+    border: 1px solid #dee2e6;
+    border-radius: .5rem;
+    background: #fff;
+    padding: .5rem;
+    width: 140px;
+    text-align: center;
+}
+.image-card img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: .375rem;
+}
+
+/* Khối tổng tiền cuối trang chi tiết đơn hàng */
+.order-summary {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: .5rem;
+    padding: 1rem 1.25rem;
+}
+
+/* Responsive cho tablet/mobile */
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: .875rem;
+    }
+}

@@ -31,170 +31,183 @@ $pending_orders = $orderObj->getPendingOrders(5);
 // Lấy dữ liệu doanh thu theo tháng trong năm hiện tại
 $selected_year = isset($_GET['year']) ? intval($_GET['year']) : date('Y');
 $revenue_by_month = $orderObj->getRevenueByMonth($selected_year);
+
+$page_title = "Dashboard";
+require_once __DIR__ . '/admin_header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <title>Trang Quản Trị - Admin Dashboard</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <!-- Thêm FontAwesome cho đẹp icon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body>
-    <div class="admin-container" style="padding: 20px; font-family: Arial, sans-serif;">
-        <h1><i class="fa fa-tachometer-alt"></i> Bảng điều khiển Quản Trị (Dashboard)</h1>
-        <hr>
-        <p>Xin chào, <b><?php echo $_SESSION['admin_name'] ?? 'Admin'; ?></b> | <a href="<?php echo BASE_URL; ?>/module/user/logout.php">Đăng xuất</a></p>
-        
-        <!-- Menu điều hướng -->
-        <div class="nav-menu" style="margin: 20px 0; background: #eee; padding: 10px; border-radius: 5px;">
-            <b>Menu quản lý:</b> 
-            <a href="index.php">Trang chủ</a> | 
-            <a href="product/index.php">Sản phẩm</a> | 
-            <a href="category/index.php">Danh mục</a> | 
-            <a href="order/index.php">Đơn hàng</a> | 
-            <a href="customer/index.php">Khách hàng</a> |
-            <a href="user/index.php">Nhân viên</a> |
-            <a href="<?php echo BASE_URL; ?>/index.php" target="_blank">Xem Website 🌐</a>
-        </div>
+<!-- Tiêu đề trang -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="fa fa-tachometer-alt text-primary me-2"></i>Bảng điều khiển Quản Trị</h1>
+</div>
 
-        <!-- Các hộp thống kê KPI -->
-        <h2>Thống kê tổng quan</h2>
-        <div class="stats-grid" style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
-            <div style="background: #e3f2fd; padding: 20px; flex: 1; min-width: 200px; border-radius: 5px; border-left: 5px solid #2196f3;">
-                <h3>Tổng sản phẩm</h3>
-                <p style="font-size: 24px; font-weight: bold; color: #0d47a1;"><?php echo $total_products; ?></p>
-            </div>
-            <div style="background: #e8f5e9; padding: 20px; flex: 1; min-width: 200px; border-radius: 5px; border-left: 5px solid #4caf50;">
-                <h3>Tổng đơn hàng</h3>
-                <p style="font-size: 24px; font-weight: bold; color: #1b5e20;"><?php echo $total_orders; ?></p>
-            </div>
-            <div style="background: #fff3e0; padding: 20px; flex: 1; min-width: 200px; border-radius: 5px; border-left: 5px solid #ff9800;">
-                <h3>Khách hàng</h3>
-                <p style="font-size: 24px; font-weight: bold; color: #e65100;"><?php echo $total_users; ?></p>
-            </div>
-            <div style="background: #ede7f6; padding: 20px; flex: 1; min-width: 200px; border-radius: 5px; border-left: 5px solid #673ab7;">
-                <h3>Danh mục</h3>
-                <p style="font-size: 24px; font-weight: bold; color: #311b92;"><?php echo $total_categories ?? 0; ?></p>
-            </div>
-            <div style="background: #fce4ec; padding: 20px; flex: 1.5; min-width: 250px; border-radius: 5px; border-left: 5px solid #e91e63;">
-                <h3>Doanh thu (Đã hoàn thành)</h3>
-                <p style="font-size: 24px; font-weight: bold; color: #880e4f;"><?php echo number_format($total_revenue, 0, ',', '.'); ?> đ</p>
+<!-- Các hộp thống kê KPI -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="fa fa-box"></i></span>
+                <div>
+                    <div class="text-muted small">Tổng sản phẩm</div>
+                    <div class="stat-value text-primary"><?= $total_products ?></div>
+                </div>
             </div>
         </div>
-
-        <!-- ================= PHẦN ĐƠN HÀNG MỚI CẦN XỬ LÝ ================= -->
-        <div style="background: #fff; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h3 style="margin: 0; color: #d9534f;"><i class="fa fa-clock"></i> Đơn hàng mới cần xử lý gấp (Chờ xác nhận)</h3>
-                <a href="order/index.php" style="text-decoration: none; color: #007bff; font-weight: bold;">Xem tất cả đơn hàng &rarr;</a>
-            </div>
-
-            <div style="overflow-x: auto;">
-                <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse; text-align: center; border-color: #ddd;">
-                    <thead>
-                        <tr style="background: #fff3cd; color: #856404;">
-                            <th>Mã ĐH</th>
-                            <th>Khách hàng</th>
-                            <th>Số điện thoại</th>
-                            <th>Tổng tiền</th>
-                            <th>Thanh toán</th>
-                            <th>Thời gian đặt</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (!empty($pending_orders)): ?>
-                            <?php foreach ($pending_orders as $p_order): ?>
-                            <tr>
-                                <td><b>#<?php echo $p_order['order_id']; ?></b></td>
-                                <td><?php echo htmlspecialchars($p_order['shipping_full_name']); ?></td>
-                                <td><?php echo htmlspecialchars($p_order['shipping_phone']); ?></td>
-                                <td style="color: #d9534f; font-weight: bold;"><?php echo number_format($p_order['final_amount'], 0, ',', '.'); ?> đ</td>
-                                <td>
-                                    <span style="padding: 2px 6px; border-radius: 3px; font-size: 11px; background: <?php echo ($p_order['payment_status'] == 'paid') ? '#d4edda; color: #155724;' : '#fff3cd; color: #856404;'; ?>">
-                                        <?php echo ucfirst($p_order['payment_status']); ?>
-                                    </span>
-                                </td>
-                                <td><?php echo $p_order['created_at']; ?></td>
-                                <td>
-                                    <a href="order/detail.php?id=<?php echo $p_order['order_id']; ?>" style="background: #007bff; color: white; padding: 5px 10px; border-radius: 3px; text-decoration: none; font-size: 12px;">Xử lý ngay</a>
-                                </td>
-                            </tr>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="7" style="text-align: center; padding: 15px; color: #6c757d;">Tuyệt vời! Không có đơn hàng nào đang chờ xử lý.</td>
-                            </tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <!-- ================= KẾT THÚC PHẦN ĐƠN HÀNG MỚI ================= -->
-
-        <!-- ================= PHẦN QUẢN LÝ DOANH THU THEO THỜI GIAN ================= -->
-        <div style="background: #fff; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h3 style="margin: 0;"><i class="fa fa-chart-line text-primary"></i> Thống kê doanh thu theo tháng (Năm <?= $selected_year ?>)</h3>
-                
-                <!-- Form chọn năm thống kê -->
-                <form method="GET" action="" style="display: flex; gap: 10px; align-items: center;">
-                    <label for="year">Chọn năm:</label>
-                    <select name="year" id="year" onchange="this.form.submit()" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #ccc;">
-                        <?php for($y = date('Y'); $y >= 2024; $y--): ?>
-                            <option value="<?= $y ?>" <?= ($selected_year == $y) ? 'selected' : '' ?>><?= $y ?></option>
-                        <?php endfor; ?>
-                    </select>
-                </form>
-            </div>
-
-            <div style="overflow-x: auto;">
-                <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse; text-align: center; border-color: #ddd;">
-                    <thead>
-                        <tr style="background: #f8f9fa;">
-                            <th>Tháng</th>
-                            <th>Số lượng đơn hoàn thành</th>
-                            <th>Tổng doanh thu</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php 
-                        // Tạo mảng đủ 12 tháng để hiển thị trực quan
-                        $months_data = array_fill(1, 12, ['doanh_thu' => 0, 'tong_don' => 0]);
-                        foreach ($revenue_by_month as $item) {
-                            $m = intval($item['thong_ke_thang']);
-                            $months_data[$m] = [
-                                'doanh_thu' => $item['doanh_thu'],
-                                'tong_don' => $item['tong_don']
-                            ];
-                        }
-                        
-                        $total_year_revenue = 0;
-                        foreach ($months_data as $month => $data): 
-                            $total_year_revenue += $data['doanh_thu'];
-                            if($data['tong_don']>0){
-                        ?>
-                        <tr>
-                            <td><b>Tháng <?= $month ?></b></td>
-                            <td><?= $data['tong_don'] ?> đơn</td>
-                            <td style="color: #d9534f; font-weight: bold;"><?= number_format($data['doanh_thu'], 0, ',', '.') ?> đ</td>
-                        </tr>
-                        <?php }endforeach; ?>
-                    </tbody>
-                    <tfoot>
-                        <tr style="background: #f1f1f1; font-weight: bold;">
-                            <td colspan="2" style="text-align: right;">Tổng doanh thu năm <?= $selected_year ?>:</td>
-                            <td style="color: #28a745; font-size: 18px;"><?= number_format($total_year_revenue, 0, ',', '.') ?> đ</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </div>
-        <!-- ================= KẾT THÚC PHẦN THỐNG KÊ ================= -->
-
     </div>
-</body>
-</html>
+    <div class="col-6 col-lg">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon bg-success bg-opacity-10 text-success"><i class="fa fa-receipt"></i></span>
+                <div>
+                    <div class="text-muted small">Tổng đơn hàng</div>
+                    <div class="stat-value text-success"><?= $total_orders ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fa fa-users"></i></span>
+                <div>
+                    <div class="text-muted small">Khách hàng</div>
+                    <div class="stat-value text-warning"><?= $total_users ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon bg-info bg-opacity-10 text-info"><i class="fa fa-tags"></i></span>
+                <div>
+                    <div class="text-muted small">Danh mục</div>
+                    <div class="stat-value text-info"><?= $total_categories ?? 0 ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="fa fa-coins"></i></span>
+                <div>
+                    <div class="text-muted small">Doanh thu (Đã hoàn thành)</div>
+                    <div class="stat-value text-danger"><?= number_format($total_revenue, 0, ',', '.') ?> đ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= PHẦN ĐƠN HÀNG MỚI CẦN XỬ LÝ ================= -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h3 class="h6 mb-0 text-danger"><i class="fa fa-clock me-1"></i> Đơn hàng mới cần xử lý gấp (Chờ xác nhận)</h3>
+        <a href="order/index.php" class="small fw-bold">Xem tất cả đơn hàng &rarr;</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle text-center mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã ĐH</th>
+                    <th>Khách hàng</th>
+                    <th>Số điện thoại</th>
+                    <th>Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Thời gian đặt</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (!empty($pending_orders)): ?>
+                    <?php foreach ($pending_orders as $p_order): ?>
+                    <tr>
+                        <td><b>#<?php echo $p_order['order_id']; ?></b></td>
+                        <td><?php echo htmlspecialchars($p_order['shipping_full_name']); ?></td>
+                        <td><?php echo htmlspecialchars($p_order['shipping_phone']); ?></td>
+                        <td class="text-danger fw-bold"><?php echo number_format($p_order['final_amount'], 0, ',', '.'); ?> đ</td>
+                        <td>
+                            <span class="badge badge-status <?= ($p_order['payment_status'] == 'paid') ? 'bg-success' : 'bg-warning text-dark' ?>">
+                                <?php echo ucfirst($p_order['payment_status']); ?>
+                            </span>
+                        </td>
+                        <td class="small"><?php echo $p_order['created_at']; ?></td>
+                        <td>
+                            <a href="order/detail.php?id=<?php echo $p_order['order_id']; ?>" class="btn btn-sm btn-primary">
+                                <i class="fa fa-bolt me-1"></i>Xử lý ngay
+                            </a>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Tuyệt vời! Không có đơn hàng nào đang chờ xử lý.</td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- ================= KẾT THÚC PHẦN ĐƠN HÀNG MỚI ================= -->
+
+<!-- ================= PHẦN QUẢN LÝ DOANH THU THEO THỜI GIAN ================= -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h3 class="h6 mb-0"><i class="fa fa-chart-line text-primary me-1"></i> Thống kê doanh thu theo tháng (Năm <?= $selected_year ?>)</h3>
+
+        <!-- Form chọn năm thống kê -->
+        <form method="GET" action="" class="d-flex gap-2 align-items-center">
+            <label for="year" class="small">Chọn năm:</label>
+            <select name="year" id="year" onchange="this.form.submit()" class="form-select form-select-sm" style="width: auto;">
+                <?php for($y = date('Y'); $y >= 2024; $y--): ?>
+                    <option value="<?= $y ?>" <?= ($selected_year == $y) ? 'selected' : '' ?>><?= $y ?></option>
+                <?php endfor; ?>
+            </select>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle text-center mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tháng</th>
+                    <th>Số lượng đơn hoàn thành</th>
+                    <th>Tổng doanh thu</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php 
+                // Tạo mảng đủ 12 tháng để hiển thị trực quan
+                $months_data = array_fill(1, 12, ['doanh_thu' => 0, 'tong_don' => 0]);
+                foreach ($revenue_by_month as $item) {
+                    $m = intval($item['thong_ke_thang']);
+                    $months_data[$m] = [
+                        'doanh_thu' => $item['doanh_thu'],
+                        'tong_don' => $item['tong_don']
+                    ];
+                }
+                
+                $total_year_revenue = 0;
+                foreach ($months_data as $month => $data): 
+                    $total_year_revenue += $data['doanh_thu'];
+                    if($data['tong_don']>0){
+                ?>
+                <tr>
+                    <td><b>Tháng <?= $month ?></b></td>
+                    <td><?= $data['tong_don'] ?> đơn</td>
+                    <td class="text-danger fw-bold"><?= number_format($data['doanh_thu'], 0, ',', '.') ?> đ</td>
+                </tr>
+                <?php }endforeach; ?>
+            </tbody>
+            <tfoot class="table-light">
+                <tr class="fw-bold">
+                    <td colspan="2" class="text-end">Tổng doanh thu năm <?= $selected_year ?>:</td>
+                    <td class="text-success fs-5"><?= number_format($total_year_revenue, 0, ',', '.') ?> đ</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<!-- ================= KẾT THÚC PHẦN THỐNG KÊ ================= -->
+
+<?php require_once __DIR__ . '/admin_footer.php'; ?>
